@@ -6,7 +6,7 @@ Create your own quiz library, practice one question at a time or in scroll view,
 
 ![Practice screen with a sample answer selected](docs/images/practice-example-en.png)
 
-The screenshot uses a synthetic question set.
+Dark-mode preview with a sample question in English.
 
 ## Get started
 
