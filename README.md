@@ -2,9 +2,9 @@
 
 [한국어](README-kr.md)
 
-Create your own quiz library, practice one question at a time or in scroll view, and retry missed or flagged questions. The header’s **EN / KR** dropdown changes the interface, not your question or note text. Your browser remembers the selection.
+Create your own quiz library, practice one question at a time or in scroll view, and retry missed or flagged questions. The header’s **English / 한국어** dropdown changes the interface, not your question or note text. Your browser remembers the selection.
 
-![Practice screen with a sample answer selected](docs/images/practice-example-en.png)
+<img src="docs/images/practice-example-en.png" alt="Practice screen with a sample answer selected" width="600">
 
 Dark-mode preview with a sample question in English.
 
