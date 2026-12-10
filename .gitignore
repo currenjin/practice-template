@@ -1,0 +1,15 @@
+# Personal content and runtime data
+/sets/*
+!/sets/.gitkeep
+/data/
+/notes/
+/media/
+.env
+.env.*
+!.env.example
+progress.json
+notebook.json
+*practice-progress*.json
+*practice-room-progress*.json
+*.log
+.DS_Store

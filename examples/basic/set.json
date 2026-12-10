@@ -1,0 +1,12 @@
+{
+  "id": "example-basics",
+  "topic": "나의 학습 주제",
+  "title": "문제 양식 예제",
+  "kind": "exercise",
+  "source": "직접 작성한 예제",
+  "questions": [
+    {"id":"q1","prompt":"1 + 1은?","choices":["1","2","3"],"answer":2,"explanation":"1에 1을 더하면 2다."},
+    {"id":"q2","prompt":"한 시간은 몇 분인가?","choices":["30분","60분","100분"],"answer":2,"explanation":"한 시간은 60분이다."},
+    {"id":"q3","prompt":"삼각형의 변은 몇 개인가?","choices":["2개","3개","4개"],"answer":2,"explanation":"삼각형에는 세 변이 있다."}
+  ]
+}
