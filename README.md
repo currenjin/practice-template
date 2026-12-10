@@ -4,6 +4,10 @@
 
 Create your own quiz library, practice one question at a time or in scroll view, and retry missed or flagged questions. The header’s **EN / KR** dropdown changes the interface, not your question or note text. Your browser remembers the selection.
 
+![Practice screen with a sample answer selected](docs/images/practice-example-en.png)
+
+The screenshot uses a synthetic question set.
+
 ## Get started
 
 1. Choose **Use this template** on GitHub, then clone your copy.
