@@ -137,13 +137,24 @@ function setEntry(s){
  const progress=id=>{const {answered}=summarize({...s,id},data);return answered?ui(`${answered}개 풂`,`${answered} answered`):ui('풀기',"Start");};
  return `<div class="round-set"><button class="set-button" data-set="${enc(s.id)}"><strong>${enc(s.title)}</strong><span class="muted">${s.term?`${enc(s.term)} / `:''}${s.kind==='past'?ui('기출',"Past exam"):ui('연습문제',"Practice")} / ${ui(`${s.questions.length}문항 / 1회차`,`${s.questions.length} questions / Round 1`)}</span><b>${progress(s.id)}</b></button><div class="round-actions" role="group" aria-label="${enc(s.title)} ${ui('회차','rounds')}">${rounds.slice(1).map((id,i)=>`<button data-set="${enc(s.id)}" data-round="${enc(id)}">${ui(`${i+2}회차`,`Round ${i+2}`)} · ${progress(id)}</button>`).join('')}<button data-new-round="${enc(s.id)}">${ui("새 회차 시작","Start a new round")}</button></div></div>`;
 }
-const courseParam=new URLSearchParams(location.search).get('course');
+const params=new URLSearchParams(location.search);
+const courseParam=params.get('course'), areaParam=params.get('area');
+const areaQuery=areaParam===null?'':`?area=${encodeURIComponent(areaParam)}`;
+const backToAreas=()=>`<a class="back-link" href="./">${ui('영역 선택','Choose an area')}</a>`;
 function problemGroup(items,label){
  return `<section class="library-entry" aria-label="${label}"><h2>${label}</h2>${items.length?items.map(setEntry).join(''):'<p class="muted">${ui("아직 등록된 문제가 없어요.","No question sets yet.")}</p>'}</section>`;
 }
 function library(){
  if(!sets.length)return `<h1>${ui("주제별 문제","Browse topics")}</h1><p class="muted">${ui("아직 등록된 문제가 없어요.","No question sets yet.")}</p>`;
- const courses=catalog(sets), current=courses.find(([course])=>course===courseParam);
+ const areas=[...new Set(sets.map(s=>s.area??''))];
+ const hasAreas=areas.some(Boolean);
+ const areaLabel=area=>area || ui('일반','General');
+ if(hasAreas && areaParam===null && courseParam===null){
+  return `<h1>${ui('영역 선택','Choose an area')}</h1><nav class="course-list" aria-label="${ui('영역 목록','Areas')}">${areas.map(area=>`<a class="course-link" href="?area=${encodeURIComponent(area)}"><strong>${enc(areaLabel(area))}</strong></a>`).join('')}</nav>`;
+ }
+ const scoped=areaParam===null?sets:sets.filter(s=>(s.area??'')===areaParam);
+ if(!scoped.length)return `${backToAreas()}<h1>${ui('등록되지 않은 영역','Area not found')}</h1>`;
+ const courses=catalog(scoped), current=courses.find(([course])=>course===courseParam);
  if(current){
   const [course,items]=current;
   const audioTracks=tracks.filter(track=>track.topic===course);
@@ -154,9 +165,9 @@ function library(){
   const isRevised=s=>s.title.endsWith(' (개정판)') || s.title.endsWith(' (개편안 v2)') || s.title.endsWith(' (재개편판)');
   const revised=items.filter(isRevised);
   const other=items.filter(s=>!isRevised(s));
-  return `<a class="back-link" href="./">${ui("전체 주제","All topics")}</a><h1>${enc(course)}</h1><p id="set-load-note" class="muted" role="status"></p>${revised.length?problemGroup(revised,ui('개정판 모의시험',"Revised practice exams")):''}${audio}${problemGroup(other.filter(s=>s.kind==='past'),ui('기출문제',"Past exams"))}${problemGroup(other.filter(s=>s.kind==='exercise'),ui('연습문제',"Practice"))}`;
+  return `<a class="back-link" href="./${areaQuery}">${ui("전체 주제","All topics")}</a><h1>${enc(course)}</h1><p id="set-load-note" class="muted" role="status"></p>${revised.length?problemGroup(revised,ui('개정판 모의시험',"Revised practice exams")):''}${audio}${problemGroup(other.filter(s=>s.kind==='past'),ui('기출문제',"Past exams"))}${problemGroup(other.filter(s=>s.kind==='exercise'),ui('연습문제',"Practice"))}`;
  }
- return `<h1>${ui("주제별 문제","Browse topics")}</h1><nav class="course-list" aria-label="${ui("주제 목록","Topics")}">${courses.map(([course,items])=>`<a class="course-link" href="?course=${encodeURIComponent(course)}"><strong>${enc(course)}</strong><span>${topicCounts(items)}</span></a>`).join('')}</nav>`;
+ return `${hasAreas?backToAreas():''}<h1>${areaParam===null?ui("주제별 문제","Browse topics"):enc(areaLabel(areaParam))}</h1><nav class="course-list" aria-label="${ui("주제 목록","Topics")}">${courses.map(([course,items])=>`<a class="course-link" href="${areaQuery?`${areaQuery}&amp;`: '?'}course=${encodeURIComponent(course)}"><strong>${enc(course)}</strong><span>${topicCounts(items)}</span></a>`).join('')}</nav>`;
 }
 const choiceName=(q,n)=> n ? (q.answerLabel ? 'ABCD'[n-1] : ui(`${n}번`, `Option ${n}`)) : ui('미응답',"Unanswered");
 const unknownButton=(q)=>`<button class="unknown-icon" data-flag aria-label="${ui('모름','Not sure')}" aria-keyshortcuts="Alt+," title="${ui('모름','Not sure')} (⌥ + ,)" aria-pressed="${Boolean(input(q).unknown)}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 8a3 3 0 1 1 4.4 2.65C12.4 11.16 12 12 12 13"/><path d="M12 17h.01"/></svg></button>`;

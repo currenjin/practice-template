@@ -16,7 +16,7 @@ Dark-mode preview with a sample question in English.
 
 ## Write a question set
 
-Each folder under `sets/` contains one `set.json`. Use `topic` to group sets and `title` to name them. Keep set and question IDs stable when renaming folders or labels; use a new ID if an edit changes what a saved answer means. Prompts, choices, and explanations are plain text. `answer` is the one-based choice number, or `null` for an ungraded self-check (`choices` can be empty). Add `acceptedAnswers` to accept several choices, including the primary `answer`.
+Each folder under `sets/` contains one `set.json`. Use `area` for an entry on the area picker, `topic` for a group within that area, and `title` to name the set. The picker appears when at least one set has an `area`; sets without one appear under **General**. Keep set and question IDs stable when renaming folders or labels; use a new ID if an edit changes what a saved answer means. Prompts, choices, and explanations are plain text. `answer` is the one-based choice number, or `null` for an ungraded self-check (`choices` can be empty). Add `acceptedAnswers` to accept several choices, including the primary `answer`.
 
 ## Keep personal data out of Git
 
