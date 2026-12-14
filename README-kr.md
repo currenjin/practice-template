@@ -1,4 +1,4 @@
-# 문제 풀이실
+# Practice
 
 [English](README.md)
 

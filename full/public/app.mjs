@@ -237,7 +237,7 @@ main.addEventListener('change',async e=>{
   const previous=overlay(stored ?? data,readJournal());
   result=importProgress(text,previous,sets);
   result.changes=existingChanges(result.state).filter(([id,k,v])=>previous[id]?.[k]!==v);
- }catch{if($('transfer-note'))$('transfer-note').textContent=ui('가져오지 못했어요. 문제풀이실에서 내보낸 JSON 파일인지 확인해 주세요.',"Could not import. Choose a JSON file exported by Practice Room.");return;}
+ }catch{if($('transfer-note'))$('transfer-note').textContent=ui('가져오지 못했어요. 문제풀이실에서 내보낸 JSON 파일인지 확인해 주세요.',"Could not import. Choose a JSON file exported by Practice.");return;}
  if(phase!=='home')return;
  try{localStorage.setItem(key,JSON.stringify(result.state));}
  catch{$('transfer-note').textContent=ui('이 브라우저에 기록을 저장하지 못했어요.',"Could not save progress in this browser.");return;}
@@ -319,5 +319,5 @@ document.addEventListener('click',e=>{
 });
 $('home').onclick=()=>{if(phase!=='home'||sets.length){phase='home';render();window.scrollTo(0,0);void flushProgress();}};
 let libraryReady=false;
-bindLanguage(()=>ui('문제 풀이실','Practice Room'),()=>{if(!libraryReady)return;const y=window.scrollY;const expanded=[...main.querySelectorAll('details')].map(d=>d.open);render();main.querySelectorAll('details').forEach((d,i)=>{d.open=Boolean(expanded[i]);});window.scrollTo(0,y);});
+bindLanguage(()=>'Practice',()=>{if(!libraryReady)return;const y=window.scrollY;const expanded=[...main.querySelectorAll('details')].map(d=>d.open);render();main.querySelectorAll('details').forEach((d,i)=>{d.open=Boolean(expanded[i]);});window.scrollTo(0,y);});
 try{const r=await fetch('./api/catalog');if(!r.ok)throw Error(r.status);sets=await r.json();if(!Array.isArray(sets))throw Error('invalid catalog');libraryReady=true;save();render();initialSync=flushProgress();}catch{main.innerHTML=`<h1>${ui("문제를 불러오지 못했어요","Could not load questions")}</h1><p>${ui("연결을 확인한 뒤 새로고침해 주세요.","Check your connection and reload.")}</p>`;}

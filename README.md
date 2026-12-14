@@ -1,4 +1,4 @@
-# Practice Room
+# Practice
 
 [한국어](README-kr.md)
 
