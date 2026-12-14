@@ -103,7 +103,7 @@ window.addEventListener('online',flushProgress);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&phase==='home')flushProgress();});
 function save(){try{localStorage.setItem(key,JSON.stringify(data));status.textContent=ui('이 브라우저에 저장',"Saved in this browser");}catch{status.textContent=ui('이 브라우저에서 저장 불가',"Could not save locally");}}
 const progressLabel=()=>ui(`${total()} / ${queue.length}문항 응답`,`${total()} / ${queue.length} answered`);
-const topicCounts=items=>{const past=items.filter(s=>s.kind==='past').length, practice=items.filter(s=>s.kind==='exercise').length;return ui(`기출 ${past}세트 / 연습 ${practice}세트`,`${past} past / ${practice} practice`);};
+const topicCounts=items=>ui(`${items.length}세트`,`${items.length} ${items.length===1?'set':'sets'}`);
 const ongoing=()=>data[progressId]??={}, isRetry=()=>phase==='retry';
 const input=q=>(isRetry()?retry[q.id]:data[progressId]?.[q.id])||{};
 const total=()=>queue.filter(q=>responded(input(q))).length;
@@ -135,7 +135,7 @@ function start(s,id){set=s;progressId=id;queue=s.questions;phase='solve';retryRe
 function setEntry(s){
  const rounds=roundIds(s.id,data);
  const progress=id=>{const {answered}=summarize({...s,id},data);return answered?ui(`${answered}개 풂`,`${answered} answered`):ui('풀기',"Start");};
- return `<div class="round-set"><button class="set-button" data-set="${enc(s.id)}"><strong>${enc(s.title)}</strong><span class="muted">${s.term?`${enc(s.term)} / `:''}${s.kind==='past'?ui('기출',"Past exam"):ui('연습문제',"Practice")} / ${ui(`${s.questions.length}문항 / 1회차`,`${s.questions.length} questions / Round 1`)}</span><b>${progress(s.id)}</b></button><div class="round-actions" role="group" aria-label="${enc(s.title)} ${ui('회차','rounds')}">${rounds.slice(1).map((id,i)=>`<button data-set="${enc(s.id)}" data-round="${enc(id)}">${ui(`${i+2}회차`,`Round ${i+2}`)} · ${progress(id)}</button>`).join('')}<button data-new-round="${enc(s.id)}">${ui("새 회차 시작","Start a new round")}</button></div></div>`;
+ return `<div class="round-set"><button class="set-button" data-set="${enc(s.id)}"><strong>${enc(s.title)}</strong><span class="muted">${s.term?`${enc(s.term)} / `:''}${ui(`${s.questions.length}문항 / 1회차`,`${s.questions.length} questions / Round 1`)}</span><b>${progress(s.id)}</b></button><div class="round-actions" role="group" aria-label="${enc(s.title)} ${ui('회차','rounds')}">${rounds.slice(1).map((id,i)=>`<button data-set="${enc(s.id)}" data-round="${enc(id)}">${ui(`${i+2}회차`,`Round ${i+2}`)} · ${progress(id)}</button>`).join('')}<button data-new-round="${enc(s.id)}">${ui("새 회차 시작","Start a new round")}</button></div></div>`;
 }
 const params=new URLSearchParams(location.search);
 const courseParam=params.get('course'), areaParam=params.get('area');
@@ -162,10 +162,7 @@ function library(){
    const loop=loopingNarrations.has(file)?loopingNarrations.get(file):Boolean(defaultLoop);
    return `<li><strong>${enc(title)}</strong> <span class="muted">(${ui(`${Math.floor(seconds/60)}분 ${seconds%60}초`,`${Math.floor(seconds/60)}m ${seconds%60}s`)})</span><audio controls preload="none"${loop?' loop':''} aria-label="${enc(title)}" src="./media/${enc(file.toLowerCase())}"></audio><button type="button" data-narration-loop="${enc(file)}" aria-label="${enc(title)} ${ui('자동반복','repeat')}" aria-pressed="${loop}">${loop?ui('자동반복 켜짐',"Repeat on"):ui('자동반복 꺼짐',"Repeat off")}</button></li>`;
   }).join('')}</ul><p class="muted" id="audio-note" role="status"></p></section>`:'';
-  const isRevised=s=>s.title.endsWith(' (개정판)') || s.title.endsWith(' (개편안 v2)') || s.title.endsWith(' (재개편판)');
-  const revised=items.filter(isRevised);
-  const other=items.filter(s=>!isRevised(s));
-  return `<a class="back-link" href="./${areaQuery}">${ui("전체 주제","All topics")}</a><h1>${enc(course)}</h1><p id="set-load-note" class="muted" role="status"></p>${revised.length?problemGroup(revised,ui('개정판 모의시험',"Revised practice exams")):''}${audio}${problemGroup(other.filter(s=>s.kind==='past'),ui('기출문제',"Past exams"))}${problemGroup(other.filter(s=>s.kind==='exercise'),ui('연습문제',"Practice"))}`;
+  return `<a class="back-link" href="./${areaQuery}">${ui("전체 주제","All topics")}</a><h1>${enc(course)}</h1><p id="set-load-note" class="muted" role="status"></p>${audio}${problemGroup(items,ui("문제 세트","Question sets"))}`;
  }
  return `${hasAreas?backToAreas():''}<h1>${areaParam===null?ui("주제별 문제","Browse topics"):enc(areaLabel(areaParam))}</h1><nav class="course-list" aria-label="${ui("주제 목록","Topics")}">${courses.map(([course,items])=>`<a class="course-link" href="${areaQuery?`${areaQuery}&amp;`: '?'}course=${encodeURIComponent(course)}"><strong>${enc(course)}</strong><span>${topicCounts(items)}</span></a>`).join('')}</nav>`;
 }
