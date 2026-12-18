@@ -1,4 +1,5 @@
 import {bindLanguage,ui} from './language.mjs';
+import {questionImport} from './import.mjs';
 import {tracks} from './narration.mjs';
 import {catalog,record,summarize,responded,exportProgress,importProgress,roundIds,newRoundId,isCorrect,bindTheme} from './core.mjs';
 bindTheme();
@@ -245,7 +246,12 @@ main.addEventListener('change',async e=>{
  if(result.conflicts)$('transfer-note').textContent+=ui(` 다른 답안 ${result.conflicts}개는 이 브라우저의 기록을 유지했어요.`,` Kept ${result.conflicts} conflicting local answers.`);
 });
 const loopingNarrations=new Map();
-function render(){main.classList.toggle('solve-single',(phase==='solve'||phase==='retry')&&mode==='single');main.innerHTML=phase==='home'?library():phase==='grade'?grade():solver();}
+let importPanel;
+function render(){
+ main.classList.toggle('solve-single',(phase==='solve'||phase==='retry')&&mode==='single');
+ main.innerHTML=phase==='home'?library():phase==='grade'?grade():solver();
+ if(phase==='home'&&importPanel)main.querySelector('h1').after(importPanel());
+}
 main.addEventListener('play',e=>{if(e.target.tagName==='AUDIO')for(const audio of main.querySelectorAll('audio'))if(audio!==e.target)audio.pause();},true);
 main.addEventListener('error',e=>{if(e.target.tagName==='AUDIO'&&$('audio-note'))$('audio-note').textContent=ui('낭독을 재생하지 못했어요. Tailscale 연결을 확인한 뒤 새로고침해 주세요.',"Could not play the audio. Check your connection and reload.");},true);
 main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -317,4 +323,11 @@ document.addEventListener('click',e=>{
 $('home').onclick=()=>{if(phase!=='home'||sets.length){phase='home';render();window.scrollTo(0,0);void flushProgress();}};
 let libraryReady=false;
 bindLanguage(()=>'Practice',()=>{if(!libraryReady)return;const y=window.scrollY;const expanded=[...main.querySelectorAll('details')].map(d=>d.open);render();main.querySelectorAll('details').forEach((d,i)=>{d.open=Boolean(expanded[i]);});window.scrollTo(0,y);});
-try{const r=await fetch('./api/catalog');if(!r.ok)throw Error(r.status);sets=await r.json();if(!Array.isArray(sets))throw Error('invalid catalog');libraryReady=true;save();render();initialSync=flushProgress();}catch{main.innerHTML=`<h1>${ui("문제를 불러오지 못했어요","Could not load questions")}</h1><p>${ui("연결을 확인한 뒤 새로고침해 주세요.","Check your connection and reload.")}</p>`;}
+async function loadCatalog(){
+ const r=await fetch('./api/catalog');if(!r.ok)throw Error(r.status);
+ const next=await r.json();if(!Array.isArray(next))throw Error('invalid catalog');
+ sets=next;
+ if(r.headers.get('Practice-Import')==='enabled')importPanel??=questionImport(async()=>{await loadCatalog();if(phase==='home')render();});
+ else importPanel=null;
+}
+try{await loadCatalog();libraryReady=true;save();render();initialSync=flushProgress();}catch{main.innerHTML=`<h1>${ui("문제를 불러오지 못했어요","Could not load questions")}</h1><p>${ui("연결을 확인한 뒤 새로고침해 주세요.","Check your connection and reload.")}</p>`;}

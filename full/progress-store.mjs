@@ -8,7 +8,8 @@ const plain=x=>Boolean(x)&&typeof x==='object'&&!Array.isArray(x);
 
 export function progressHandler({file,origin,owner,bank}) {
  if(!file||!isAbsolute(file)||!origin||!owner)return null;
- const sets=new Map(bank.map(s=>[s.id,new Map(s.questions.map(q=>[q.id,q.answer===null?1:q.choices.length]))]));
+ const sets=new Map();
+ let indexed=0;
  let queue=Promise.resolve();
  async function load(){
   let meta;
@@ -19,6 +20,11 @@ export function progressHandler({file,origin,owner,bank}) {
   return value;
  }
  function validate(body){
+  // Imports append to the live bank without replacing the progress write queue.
+  while(indexed<bank.length){
+   const s=bank[indexed++];
+   sets.set(s.id,new Map(s.questions.map(q=>[q.id,q.answer===null?1:q.choices.length])));
+  }
   if(!plain(body)||Object.keys(body).some(k=>!['changes','seed'].includes(k))||('seed' in body&&typeof body.seed!=='boolean')||!Array.isArray(body.changes)||body.changes.length>4000)throw Error('Invalid request');
   return body.changes.map(op=>{
    if(!Array.isArray(op)||op.length!==3)throw Error('Invalid operation');

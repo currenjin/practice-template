@@ -193,3 +193,7 @@ button,.set-button,.course-link,.review-list details,.score { border-radius:2px;
 @media(max-width:365px){ .bar { flex-wrap:wrap; } .bar #header-status { order:5; flex-basis:100%; margin:0; min-height:1em; text-align:left; } .bar .language-control { margin-left:auto; } }
 
 .review-list > .actions button { flex-shrink:1; max-width:100%; }
+.question-import { margin-block:12px 20px; font-size:14px; }
+.question-import p { margin-block:8px; color:var(--muted); }
+.question-import label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.question-import select { max-width:55%; background:var(--choice); border:1px solid var(--rule); border-radius:12px; padding-inline:8px; }

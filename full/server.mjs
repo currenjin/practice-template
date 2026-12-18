@@ -5,18 +5,31 @@ import {loadLibrary} from '../library.mjs';
 import {tracks} from './public/narration.mjs';
 import {readFile} from 'node:fs/promises';
 import {progressHandler} from './progress-store.mjs';
+import {importHandler} from './import-store.mjs';
 const encode = value => value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/\r?\n/g,'<br>');
+const bankEntry=({topic,...s})=>({kind:'exercise',term:'',...s,course:topic,questions:s.questions.map(q=>({section:'',...q,prompt:encode(q.prompt),choices:q.choices.map(encode),explanation:encode(q.explanation)}))});
 export async function loadBank(){
-  return (await loadLibrary(process.env.PRACTICE_SETS_DIR || new URL('../sets/',import.meta.url))).map(({topic,...s})=>({kind:'exercise',term:'',...s,course:topic,questions:s.questions.map(q=>({section:'',...q,prompt:encode(q.prompt),choices:q.choices.map(encode),explanation:encode(q.explanation)}))}));
+  return (await loadLibrary(process.env.PRACTICE_SETS_DIR || new URL('../sets/',import.meta.url))).map(bankEntry);
 }
 const bank = await loadBank();
 const setsById = new Map(bank.map(set=>[set.id,set]));
-const catalog = JSON.stringify(bank.map(({questions,...set})=>({...set,questions:questions.map(({id,answer,acceptedAnswers,choices})=>({id,answer,acceptedAnswers,choices:Array(choices?.length??0).fill(null)}))})));
+const catalogEntry=({questions,...set})=>({...set,questions:questions.map(({id,answer,acceptedAnswers,choices})=>({id,answer,acceptedAnswers,choices:Array(choices?.length??0).fill(null)}))});
+let catalog=JSON.stringify(bank.map(catalogEntry));
+const imports=await importHandler({
+  file:process.env.PRACTICE_IMPORT_FILE,config:process.env.PRACTICE_IMPORT_CONFIG,
+  reserved:[process.env.PRACTICE_SYNC_FILE,process.env.PRACTICE_NOTEBOOK_FILE],
+  origin:process.env.PRACTICE_SYNC_ORIGIN,owner:process.env.PRACTICE_SYNC_OWNER,bank,
+  publish(rows){
+    for(const row of rows){const set=bankEntry(row);bank.push(set);setsById.set(set.id,set);}
+    catalog=JSON.stringify(bank.map(catalogEntry));
+  }
+});
 const progress = process.env.PRACTICE_SYNC_FILE ? progressHandler({
   file:process.env.PRACTICE_SYNC_FILE,origin:process.env.PRACTICE_SYNC_ORIGIN,owner:process.env.PRACTICE_SYNC_OWNER,
   bank
 }) : null;
 const assets = new Map([
+  ['/import.mjs',['import.mjs','text/javascript']],
   ['/language.mjs',['language.mjs','text/javascript']],
   ['/notebook',['notebook.html','text/html']], ['/notebook.mjs',['notebook.mjs','text/javascript']], ['/notebook.css',['notebook.css','text/css']],
   ['/', ['index.html','text/html']], ['/style.css',['theme.css','text/css']], ['/app.mjs',['app.mjs','text/javascript']], ['/core.mjs',['core.mjs','text/javascript']], ['/narration.mjs',['narration.mjs','text/javascript']]
@@ -44,6 +57,7 @@ function json(req,res,data){
   res.writeHead(200,{...headers,'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(data)}).end(req.method==='HEAD'?undefined:data);
 }
 http.createServer(async (req,res)=>{
+  if(imports&&(req.url==='/api/import'||req.url==='/api/import/register')){await imports(req,res,headers);return;}
   if(req.url==='/api/notebook'){await notebook(req,res,headers);return;}
   if(req.url.split('?')[0]==='/notebook' && (!process.env.PRACTICE_SYNC_OWNER || req.headers['tailscale-user-login']!==process.env.PRACTICE_SYNC_OWNER)){res.writeHead(403,headers).end();return;}
   if(progress&&req.url==='/api/progress'){await progress(req,res,headers);return;}
@@ -52,7 +66,10 @@ http.createServer(async (req,res)=>{
   const parts=req.url.split('?');
   const path=parts.shift();
   if(path==='/bank.json'){json(req,res,JSON.stringify(bank));return;}
-  if(path==='/api/catalog'){json(req,res,catalog);return;}
+  if(path==='/api/catalog'){
+    if(imports&&req.headers['tailscale-user-login']===process.env.PRACTICE_SYNC_OWNER)res.setHeader('Practice-Import','enabled');
+    json(req,res,catalog);return;
+  }
   if(path==='/api/set'){
     const set=setsById.get(new URLSearchParams(parts.join('?')).get('id'));
     if(!set){res.writeHead(404,headers).end();return;}

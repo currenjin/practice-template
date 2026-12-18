@@ -28,4 +28,16 @@ Without sync configuration, answers stay in the current browser. For sync and st
 
 Optional listening tracks use `topic`, `title`, `seconds`, `file`, and `loop` in `full/public/narration.mjs`. Point `PRACTICE_NARRATION_DIR` at the directory containing the audio; playback uses the same owner check.
 
+## Add questions from the library
+
+Behind private Serve, set `PRACTICE_SYNC_OWNER` and `PRACTICE_SYNC_ORIGIN` as above. Set `PRACTICE_IMPORT_FILE` to a separate absolute path in an existing private writable directory. One server process manages this file (mode `0600`, 32 MiB maximum). Imported questions are visible to everyone who can read the catalog; only the owner can add them.
+
+To define destinations before the first upload, point `PRACTICE_IMPORT_CONFIG` at a private JSON file such as `{"areas":["Math","Science"],"aliases":{"Physics":"Science"}}`. Restart after changing configuration. Exact area names in the library or configuration take precedence over aliases. Alias targets must already exist.
+
+Choose **+ Add questions** and select one question set JSON or a ZIP with `set.json` at the root or in subfolders. The library keeps each topic and ID. Choose a destination once per unknown area, or leave it on **Skip**. Sets without an area go to **General** when no named areas exist; otherwise choose their destination together.
+
+Check the counts and choose **Register** within ten minutes. Only the two most recent pending uploads are kept in memory. Registration skips duplicate IDs, invalid sets and unresolved groups, updates the catalog and sync immediately, and leaves saved answers alone. Progress backups are not question sets.
+
+Use UTF-8 JSON up to 2 MiB per set. ZIP imports and the ZIP tests require `python3` on `PATH` (standard library only). Stored or deflated ZIPs are limited to 4 MiB, 128 entries and 8 MiB uncompressed. The server reads matching members in memory without extracting files.
+
 Run `node --test` to verify the app. This template contains application code and synthetic fixtures, not an existing user's content or deployment configuration.
